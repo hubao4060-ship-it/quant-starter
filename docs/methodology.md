@@ -71,7 +71,7 @@ uses 252 observations per year regardless of calendar gaps. The ratio in
   `benchmark_final_equity`, `ending_cash`, `ending_quantity`, and
   the `strategy` and `benchmark` metric objects.
 - Backtest `report.html` contains the strategy and comparator equity curves,
-  metrics, parameters and strategy fills. It is self-contained for offline
+  metrics, parameters and the strategy fill count; individual fills are in trades.csv. It is self-contained for offline
   viewing. Display labels are escaped and numeric exports require finite values.
 
 ## Benchmark scope and limitations
