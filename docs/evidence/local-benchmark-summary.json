@@ -1,0 +1,44 @@
+{
+  "measurement_kind": "local function benchmark, not hosted CI",
+  "measured_at": "2026-12-10T09:11:00-00:00",
+  "source_code_baseline": "901d07eccefc73521557d45b95f3dcbacbe1eac0",
+  "local_reviewed_code": "c1c69bddaec064929d16a3c8af72b20ad6029e42",
+  "platform": "Windows MinGW GCC 13.1 Release",
+  "logical_cpus": 16,
+  "reported_mhz_per_cpu": 2304,
+  "repetitions": 3,
+  "minimum_time_per_repetition_seconds": 0.1,
+  "raw_benchmark_sha256": "21a22f27821bac549d391d2a078ed375d0e137ed99cb1501a61f74ebba8d44c6",
+  "medians": [
+    {
+      "name": "BM_Backtest/1000_median",
+      "real_time": 74.34808171164444,
+      "unit": "us"
+    },
+    {
+      "name": "BM_Backtest/100000_median",
+      "real_time": 10288.899997249246,
+      "unit": "us"
+    },
+    {
+      "name": "BM_SimpleReturns/1000_median",
+      "real_time": 3.3121584809643014,
+      "unit": "us"
+    },
+    {
+      "name": "BM_SimpleReturns/100000_median",
+      "real_time": 335.292187498583,
+      "unit": "us"
+    },
+    {
+      "name": "BM_MovingAverage/1000_median",
+      "real_time": 13.4489620515004,
+      "unit": "us"
+    },
+    {
+      "name": "BM_MovingAverage/100000_median",
+      "real_time": 1402.742221641044,
+      "unit": "us"
+    }
+  ]
+}

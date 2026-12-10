@@ -1,0 +1,15 @@
+{
+  "schema_version":1,
+  "mode":"backtest",
+  "input":"sample_prices.csv",
+  "row_count":160,
+  "periods_per_year":252,
+  "config":{"fast_window":5,"slow_window":20,"initial_cash":10000,"fee_bps":10,"slippage_bps":5},
+  "trade_count":9,
+  "final_equity":10702.209012519459,
+  "benchmark_final_equity":11837.351122481423,
+  "ending_cash":0,
+  "ending_quantity":90.329245547936011,
+  "strategy":{"total_return":0.070220901251945911,"annualized_return":0.11280905215762349,"annualized_volatility":0.033830821193648643,"sharpe_ratio":3.1769416389531648,"max_drawdown":0.020589549617625526},
+  "benchmark":{"total_return":0.18373511224814232,"annualized_return":0.30429516595905759,"annualized_volatility":0.045415353370340597,"sharpe_ratio":5.8752673498934245,"max_drawdown":0.032100619485639081}
+}
