@@ -1,122 +1,114 @@
-# Quant Starter
+# Quant Starter 2.0.0
 
-A small **C++17** project for the software engineering course in quantitative
-analysis and algorithmic trading. It computes consecutive simple returns and
-simple moving averages. It contains no market connection or trading system.
+C++17 OHLCV analysis and a reproducible long-only dual-SMA backtest for a
+software engineering course. The original returns and moving-average API is
+also available through `quant_demo`.
 
 <!-- repository-links:start -->
 [Repository](https://github.com/hubao4060-ship-it/quant-starter) | [CI and benchmark logs](https://github.com/hubao4060-ship-it/quant-starter/actions/workflows/ci.yml) | [Published API documentation](https://hubao4060-ship-it.github.io/quant-starter/)
-
-The documentation link becomes live after enabling Pages and a successful deployment.
 <!-- repository-links:end -->
 
-## Structure
-
-```text
-include/quant/   Public documented API
-src/            Analytics implementation
-app/            Executable example
-tests/         Catch2 unit tests
-benchmarks/     Google Benchmark cases
-third_party/    Pinned upstream source archives and licenses
-docs/          Doxygen main page and design notes
-scripts/        Repository-link setup helper
-.github/workflows/ci.yml  Build, tests, benchmarks, documentation and Pages
-AGENTS.md       Coding-agent instructions
-```
+[中文快速开始](README.zh-CN.md) · [答辩指南](docs/defense.zh-CN.md) · [Methodology and output schemas](docs/methodology.md) · [Grading checklist](docs/rubric.md)
 
 ## Build and run
 
-Requirements: a C++17 compiler, CMake 3.20 or newer, and optionally Doxygen
-for documentation. Catch2 v3.7.1 and Google Benchmark v1.9.1 source archives
-are included and verified by SHA-256 during CMake configuration. No dependency
-download or system-wide library installation is needed to build the program.
-
-On Linux, macOS, or a shell with a single-configuration generator:
+Use a C++17 compiler and CMake 3.20 or later. Install Doxygen before configuring
+if you need the documentation target. The build uses bundled, SHA-256-verified
+Catch2 3.7.1 and Google Benchmark 1.9.1 archives. The application runs offline
+without Python or service accounts.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel 4
-ctest --test-dir build --output-on-failure
-./build/quant_demo
-./build/quant_benchmark --benchmark_min_time=0.1s --benchmark_repetitions=3 --benchmark_out=build/benchmark.json --benchmark_out_format=json
-cmake --build build --target docs
-```
-
-On Windows with Visual Studio 2022 C++ tools:
-
-```powershell
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release --parallel 4
-ctest --test-dir build -C Release --output-on-failure
-.\build\Release\quant_demo.exe
-.\build\Release\quant_benchmark.exe --benchmark_min_time=0.1s --benchmark_repetitions=3 --benchmark_out=build/benchmark.json --benchmark_out_format=json
+ctest --test-dir build -C Release --output-on-failure --no-tests=error
+./build/quant_demo
+./build/quant_cli --version
+./build/quant_cli analyze --input data/sample_prices.csv --output build/examples/analysis
+./build/quant_cli backtest --input data/sample_prices.csv --output build/examples/backtest
+./build/quant_benchmark --benchmark_min_time=0.1s --benchmark_repetitions=3 --benchmark_out=build/benchmark.json --benchmark_out_format=json
 cmake --build build --config Release --target docs
+cmake --install build --config Release --prefix build/install
 ```
 
-If Doxygen was installed after CMake configuration, run the configure command
-again. Open `build/docs/html/index.html` for the generated API documentation.
-To build only the demo/library, configure with `-DBUILD_TESTING=OFF
--DQUANT_BUILD_BENCHMARKS=OFF` on the same command line.
+For Visual Studio 2022 with C++ tools, configure in a fresh build directory
+with `cmake -S . -B build -G "Visual Studio 17 2022" -A x64` and use
+`./build/Release/quant_cli.exe`, `./build/Release/quant_demo.exe`, and
+`./build/Release/quant_benchmark.exe` in PowerShell. Specify
+`-DBUILD_TESTING=OFF -DQUANT_BUILD_BENCHMARKS=OFF` for an application-only build.
+Installation places the CLI in `bin/` and sample data in
+`share/quant-starter/` under the selected prefix. Local Doxygen output starts
+at `build/docs/html/index.html`.
 
-The demonstration uses prices `[100, 110, 99, 108.9, 119.79]`. Expected returns
-are `[0.1, -0.1, 0.1, 0.1]`, and the window-3 averages are
-`[103, 105.9666667, 109.23]`. A return of `0.1` means 10 percent.
+## CSV and CLI options
 
-## Automation and first publication
+Use the header `date,open,high,low,close,volume` in that order. Dates must be
+valid, strictly increasing Gregorian `YYYY-MM-DD`. Prices must be finite and
+positive, with low and high bounding open and close. Volume is an unsigned
+64-bit integer. See [data provenance](data/README.md) for the deterministic
+synthetic sample and [methodology](docs/methodology.md) for parsing details.
 
-Every push, pull request and manual workflow dispatch builds the project,
-runs CTest, executes the benchmark and generates Doxygen HTML. Benchmark
-results appear in **Actions > CI > build > Run benchmark** and are also saved
-as a JSON artifact. Generated HTML is another downloadable artifact.
+```text
+quant_cli --help | --version
+quant_cli analyze --input FILE --output DIR [--fast 5 --slow 20] [--overwrite]
+quant_cli backtest --input FILE --output DIR [--fast 5 --slow 20 --cash 10000
+    --fee-bps 10 --slippage-bps 5] [--overwrite]
+```
 
-For a new **public** GitHub repository:
+Use `1 <= fast < slow`. Analyze needs at least `slow` rows and backtest needs
+at least `slow + 1`. Cash must be finite and positive. Each cost is in
+`[0, 10000)` basis points. Use a fresh output directory for each run, or pass
+`--overwrite` to replace generated files while protecting the input. Quote
+paths containing spaces. For a CSV error, look for the physical line number
+and correct the header, date, ordering or field value cited by the CLI. Close
+open report files if the operating system locks them during replacement.
+If backup cleanup fails after all reports are published, the CLI still exits
+successfully and prints a warning to stderr with the retained staging path.
 
-1. Set the real links with `python scripts/set_repository.py OWNER/REPO`.
-2. Upload all project files, including `.github/workflows/ci.yml` and
-   `third_party/`, and push your default branch.
-3. In **Settings > Pages > Build and deployment > Source**, select
-   **GitHub Actions**. Enable this before the publishing run. If the first
-   run failed because Pages was not yet enabled, enable it and rerun the workflow.
-4. Check that both `build` and `deploy` jobs pass, then open the documentation
-   link written by the setup script. Allow a little time for the first deployment.
+## Five-minute demonstration
 
-The deployment job runs only on the default branch, on push or manual dispatch.
-Feature branches and pull requests still generate documentation but cannot
-overwrite the published site. GitHub-hosted Linux runners install Doxygen
-through Ubuntu's package manager; no personal access token is required.
+1. Run the sample commands above. Inspect `analysis.csv` for blank warm-up SMA
+   cells and open `build/examples/backtest/report.html` in a browser.
+2. Compare strategy equity with buy-and-hold. With default parameters, the
+   synthetic 160-row fixture produces 9 strategy fills and final equities
+   of about 10,702.21 and 11,837.35 respectively.
+3. Verify next-open execution with an independent five-row fixture.
 
-**Remote validation completed:** [CI run #1](https://github.com/hubao4060-ship-it/quant-starter/actions/runs/40720263852)
-passed the Release build, all 16 unit tests, benchmarks and documentation
-publication. [The Doxygen site](https://hubao4060-ship-it.github.io/quant-starter/)
-is publicly available. The benchmark console log and JSON artifact are in
-the linked workflow run. Subsequent pushes automatically repeat the checks.
+   ```sh
+   ./build/quant_cli backtest --input tests/fixtures/hand_check.csv --output build/examples/hand-check --fast 1 --slow 2 --cash 1000 --fee-bps 0 --slippage-bps 0
+   ```
 
-## API behavior
+   Starting from 1,000 cash, buy 100 at 10 on Jan 3, sell 100 at 20 on Jan 4,
+   and buy 80 at 25 on Jan 5. The final close of 30 values those 80 units
+   at 2,400. Buy-and-hold ends at 3,000. Compare with `trades.csv` and
+   `equity.csv`.
+4. Open the CI run for the revision being demonstrated. Find the Linux and
+   Windows CTest logs, each platform's benchmark console and JSON artifact,
+   and the Linux synthetic outputs and Doxygen artifacts.
 
-- `simple_returns`: all prices are finite and greater than zero. Empty or
-  single-price input produces no returns. Each result is a fraction.
-- `moving_average`: values are finite; `1 <= window <= values.size()`;
-  exactly `values.size()-window+1` complete windows are returned.
-- Invalid data throws `std::invalid_argument`; unrepresentable arithmetic
-  throws `std::overflow_error`. No input vector is modified.
-- Both functions take O(n) time. Benchmarks include validation and output
-  allocation. Machine load and hardware affect timing; CI measures speed
-  without enforcing an arbitrary performance threshold.
+## CI and publication
+
+GCC on Ubuntu 24.04 and MSVC on Windows Server 2022 build Release, run CTest,
+execute both CLI modes and archive benchmark logs and JSON. Linux also builds
+Doxygen and runs a separate ASan/UBSan job. Default-branch pushes and manual
+runs can publish the validated Linux HTML, including `examples/report.html`,
+to Pages. In a fork, select **GitHub Actions** as the Pages source.
+
+Version 2.0.0 hosted verification and publication are pending. Earlier runs
+do not establish results for 2.0.0. Verify the submitted commit and deployment
+in the workflow run when citing 2.0.0 evidence.
 
 ## По-русски
 
-Учебный проект на C++17 вычисляет простую доходность соседних цен и простое
-скользящее среднее. Исходный код, unit-тесты Catch2 и бенчмарки Google Benchmark
-разнесены по отдельным каталогам. Сборка выполняется через CMake, тесты через
-CTest. GitHub Actions автоматически собирает проект, запускает тесты и
-бенчмарки, выводит измерения в журнал и формирует документацию Doxygen.
-После успешной проверки основной ветки документация публикуется в GitHub Pages.
+Quant Starter 2.0.0 — учебный проект на C++17. Команда `analyze` вычисляет
+доходности, скользящие средние и просадки. Команда `backtest` сравнивает
+стратегию двух скользящих средних с покупкой и удержанием. Сигнал формируется
+по цене закрытия, а сделка исполняется на следующем открытии. Модель учитывает
+комиссию, проскальзывание и дробные позиции. Открытая позиция в конце ряда
+оценивается по последней цене закрытия.
 
-Команды сборки и запуска приведены выше. При использовании Visual Studio
-добавьте `--config Release` при сборке и `-C Release` при запуске CTest;
-исполняемые файлы находятся в `build/Release/`.
-
-Перед первой публикацией необходимо указать настоящий адрес репозитория
-через `scripts/set_repository.py` и выбрать GitHub Actions в настройках Pages.
-Локальный архив сам по себе не подтверждает успешный запуск CI/CD.
+Пример содержит 160 синтетических свечей. Для проверки вручную используйте
+пять строк из `tests/fixtures/hand_check.csv` и параметры из демонстрации:
+итог стратегии 2 400, итог покупки и удержания 3 000. Сборка выполняется через
+CMake, тесты запускаются через CTest. В журналах GitHub Actions найдите сборки
+GCC и MSVC, результаты Google Benchmark, архив примеров и документацию
+Doxygen. При проверке версии 2.0.0 сверяйте коммит запуска CI и публикации Pages.

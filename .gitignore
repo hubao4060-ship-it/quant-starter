@@ -3,3 +3,7 @@
 /.vs/
 *.user
 __pycache__/
+
+/examples/
+/reports/
+/dist/

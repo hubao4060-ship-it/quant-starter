@@ -1,7 +1,8 @@
 PROJECT_NAME           = "Quant Starter"
-PROJECT_BRIEF          = "C++17 returns and moving averages with automated development checks"
+PROJECT_BRIEF          = "C++17 OHLCV analysis and SMA backtesting"
 OUTPUT_DIRECTORY       = "@QUANT_DOC_OUTPUT@"
-INPUT                  = include docs/index.md
+PROJECT_NUMBER         = "@PROJECT_VERSION@"
+INPUT                  = include docs/index.md docs/methodology.md
 FILE_PATTERNS          = *.hpp *.md
 RECURSIVE              = YES
 USE_MDFILE_AS_MAINPAGE = docs/index.md
