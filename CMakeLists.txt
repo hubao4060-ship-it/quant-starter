@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(QuantStarter VERSION 1.0.0 LANGUAGES CXX)
+project(QuantStarter VERSION 2.0.0 LANGUAGES CXX)
 if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)
 endif()
@@ -10,7 +10,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 include(CTest)
 option(QUANT_BUILD_BENCHMARKS "Build Google Benchmark executable" ON)
 
-add_library(quant_analytics src/analytics.cpp)
+add_library(quant_analytics src/analytics.cpp src/data.cpp src/statistics.cpp src/backtest.cpp src/report.cpp)
 target_include_directories(quant_analytics PUBLIC "${PROJECT_SOURCE_DIR}/include")
 if(MSVC)
     target_compile_options(quant_analytics PRIVATE /W4 /permissive-)
@@ -25,7 +25,12 @@ if(BUILD_TESTING)
         URL_HASH SHA256=c991b247a1a0d7bb9c39aa35faf0fe9e19764213f28ffba3109388e62ee0269c
     )
     FetchContent_MakeAvailable(Catch2)
-    add_executable(quant_tests tests/analytics_test.cpp)
+    add_executable(quant_tests
+        tests/analytics_test.cpp tests/data_test.cpp tests/statistics_test.cpp tests/backtest_test.cpp tests/report_test.cpp
+    )
+    target_compile_definitions(quant_tests PRIVATE
+        QUANT_HAND_CHECK_CSV="${PROJECT_SOURCE_DIR}/tests/fixtures/hand_check.csv"
+    )
     target_link_libraries(quant_tests PRIVATE quant_analytics Catch2::Catch2WithMain)
     list(APPEND CMAKE_MODULE_PATH "${catch2_SOURCE_DIR}/extras")
     include(Catch)
@@ -34,6 +39,26 @@ endif()
 
 add_executable(quant_demo app/main.cpp)
 target_link_libraries(quant_demo PRIVATE quant_analytics)
+
+add_executable(quant_cli app/cli.cpp)
+target_link_libraries(quant_cli PRIVATE quant_analytics)
+target_compile_definitions(quant_cli PRIVATE QUANT_VERSION="${PROJECT_VERSION}")
+if(MINGW)
+    target_link_options(quant_cli PRIVATE -static -municode)
+endif()
+include(GNUInstallDirs)
+install(TARGETS quant_cli RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(FILES data/sample_prices.csv DESTINATION "${CMAKE_INSTALL_DATADIR}/quant-starter")
+
+if(BUILD_TESTING)
+    add_test(NAME quant_cli_integration COMMAND "${CMAKE_COMMAND}"
+        "-DCLI=$<TARGET_FILE:quant_cli>"
+        "-DMINGW=${MINGW}"
+        "-DFIXTURE=${PROJECT_SOURCE_DIR}/tests/fixtures/hand_check.csv"
+        "-DROOT=${CMAKE_CURRENT_BINARY_DIR}/cli-tests"
+        -P "${PROJECT_SOURCE_DIR}/tests/cli_integration.cmake"
+    )
+endif()
 
 if(QUANT_BUILD_BENCHMARKS)
     set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
