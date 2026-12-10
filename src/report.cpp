@@ -331,11 +331,12 @@ table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:.5rem .
         << "<p>Fast / slow SMA windows: " << config.fast_window << " / " << config.slow_window
         << " closes. Initial cash: " << display(config.initial_cash) << " in account currency.</p>"
         << "<p>Fee: " << display(config.fee_bps) << " bps on fill notional. Adverse slippage: "
-        << display(config.slippage_bps) << " bps on the next open. Costs apply to strategy fills.</p>"
+        << display(config.slippage_bps) << " bps on the next open. The same buy-side costs apply to the comparator entry.</p>"
         << "<p>Daily closing prices generate signals for execution at the next open. Positions are long-only "
            "and use fractional units. The final position is marked at the last close with no forced sale. "
            "The fill model uses fixed costs and has no volume-dependent fills.</p>"
-        << "<p>The buy-and-hold comparator invests at the first close without costs. Risk statistics "
+        << "<p>The buy-and-hold comparator invests at the first open with the same buy-side costs, "
+           "holds fractional units, and is marked at each close without a forced final sale. Risk statistics "
            "use the initial cash anchor, 252 periods per year, sample volatility, and a zero risk-free return.</p>"
         << "</section></main></html>\n";
     return out.str();
