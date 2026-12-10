@@ -16,7 +16,8 @@ ctest --test-dir build -C Release --output-on-failure --no-tests=error
 
 Windows 使用 Visual Studio 2022 时，配置阶段加上 -G "Visual Studio 17 2022"
 和 -A x64，运行 .\build\Release\quant_cli.exe。打开
-build/examples/backtest/report.html 查看净值、指标和成交明细。
+build/examples/backtest/report.html 查看净值曲线、指标和成交笔数；
+逐笔成交明细见同目录的 trades.csv。
 准备好 Doxygen 后，可构建 docs 目标并打开 build/docs/html/index.html。
 
 [英文及俄文 README](README.md) · [五分钟答辩指南](docs/defense.zh-CN.md) ·
