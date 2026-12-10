@@ -1,5 +1,8 @@
 # Quant Starter 2.0.0
 
+**Для преподавателя:** [отчёт по замечаниям: требования, архитектура и постанализ](docs/coursework.ru.md).
+**中文讲解：** [需求、架构与事后分析](docs/coursework.zh-CN.md).
+
 C++17 OHLCV analysis and a reproducible long-only dual-SMA backtest for a
 software engineering course. The original returns and moving-average API is
 also available through `quant_demo`.
@@ -93,9 +96,9 @@ Doxygen and runs a separate ASan/UBSan job. Default-branch pushes and manual
 runs can publish the validated Linux HTML, including `examples/report.html`,
 to Pages. In a fork, select **GitHub Actions** as the Pages source.
 
-Version 2.0.0 hosted verification and publication are pending. Earlier runs
-do not establish results for 2.0.0. Verify the submitted commit and deployment
-in the workflow run when citing 2.0.0 evidence.
+Version 2.0.0 code baseline `901d07e` passed [hosted CI and Pages deployment](https://github.com/hubao4060-ship-it/quant-starter/actions/runs/48514217753).
+For later revisions, including documentation updates, select the workflow run
+for the submitted commit rather than treating this baseline as proof of every change.
 
 ## По-русски
 
