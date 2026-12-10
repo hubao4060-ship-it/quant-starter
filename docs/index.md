@@ -1,5 +1,8 @@
 # Quant Starter 2.0.0
 
+- [Отчёт для преподавателя: требования, архитектура, постанализ](coursework.ru.md)
+- [中文讲解与答辩准备](coursework.zh-CN.md)
+
 Quant Starter is a C++17 library and offline CLI for daily OHLCV analysis and
 a long-only, fractional-unit SMA backtest. Signals generated at the close
 execute at the next open. Strategy and buy-and-hold equity include modeled

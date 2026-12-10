@@ -15,9 +15,9 @@ summary contains artifact downloads.
 | 6. AI agent configuration | 2 | Root [AGENTS.md](../AGENTS.md) covers purpose, structure, build, test and benchmark commands, style, and agent restrictions. [CLAUDE.md](../CLAUDE.md) contains `@AGENTS.md`. | Inspect both files at the submitted revision. |
 
 The assignment awards full credit for criteria 2–5 only after successful
-execution in hosted CI/CD. Version 2.0.0 hosted verification and publication
-are pending. Use a successful run and confirmed deployment for the submitted
-revision as evidence. Earlier runs do not establish Version 2.0.0 results.
+execution in hosted CI/CD. The Version 2.0.0 code baseline 901d07e passed [hosted CI and Pages deployment](https://github.com/hubao4060-ship-it/quant-starter/actions/runs/48514217753).
+Use a successful run and confirmed deployment for the submitted revision,
+including subsequent documentation changes, as evidence.
 
 ## Additional project evidence
 
